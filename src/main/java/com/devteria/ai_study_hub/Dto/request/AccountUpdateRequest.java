@@ -1,0 +1,26 @@
+package com.devteria.ai_study_hub.Dto.request;
+import com.devteria.ai_study_hub.Validation.DobConstraints;
+import com.devteria.ai_study_hub.Validation.EmailContraints;
+import jakarta.validation.constraints.Size;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class AccountUpdateRequest {
+    @Size(min = 2 , message = "Name must be at leats 2 characterist")
+    String fullName;
+    @EmailContraints(message = "EMAIL_INVALID")
+    String email;
+    @DobConstraints(min = 7, message = "INVALID_DOB")
+    LocalDate dob;
+    String gender;
+    String avatarUrl;
+    String bio;
+}
