@@ -43,27 +43,27 @@ public class OtpService {
     //Forget Password
 
     public void forgetPassword(ForgetPasswordRequest request){
-        var account = accountRespository.findAccountByEmail(request.getEmail())
+        var account = accountRespository.findAccountByEmail(request.getGmail())
                 .orElseThrow(() -> new AppException(ErrorCode.EMAIL_NOT_EXITS));
 
-        if(cooldown.containsKey(request.getEmail())){
-            if(cooldown.get(request.getEmail()).isAfter(LocalDateTime.now())){
+        if(cooldown.containsKey(request.getGmail())){
+            if(cooldown.get(request.getGmail()).isAfter(LocalDateTime.now())){
                 throw  new AppException(ErrorCode.TOO_MANY_REQUEST);
             }
         }
 
-        cooldown.put(request.getEmail(), LocalDateTime.now().plusMinutes(1));
+        cooldown.put(request.getGmail(), LocalDateTime.now().plusMinutes(1));
 
         String otp = generarteOtp();
 
         otpVerificationRespository.save(OtpVerification.builder()
-                        .gmail(request.getEmail())
+                        .gmail(request.getGmail())
                         .otp(otp)
                         .expireTime(LocalDateTime.now().plus(1, ChronoUnit.MINUTES))
                         .build());
 
         emailService.sendGmail(
-                request.getEmail(),
+                request.getGmail(),
                 "Reset Password OTP" ,
                 "Your OTP is: " + otp + "(valid in 1 minute)"
         );
@@ -71,7 +71,7 @@ public class OtpService {
 
     //Reset Password
     public void resetPassword(ResetPasswordRequest request){
-        var otpData = otpVerificationRespository.findById(request.getEmail())
+        var otpData = otpVerificationRespository.findById(request.getGmail())
                 .orElseThrow(() -> new AppException(ErrorCode.INVALID_OTP));
 
         // 1. check expire
@@ -81,14 +81,14 @@ public class OtpService {
         }
 
         // 2. init attempts
-        int count = attempts.getOrDefault(request.getEmail(), 0);
+        int count = attempts.getOrDefault(request.getGmail(), 0);
         if(count >= 5){
             throw new AppException(ErrorCode.TOO_MANY_REQUEST);
         }
 
         // 3. check OTP
         if(!otpData.getOtp().equals(request.getOtp())){
-            attempts.put(request.getEmail(), count + 1);
+            attempts.put(request.getGmail(), count + 1);
             throw new AppException(ErrorCode.INVALID_OTP);
         }
 
@@ -98,7 +98,7 @@ public class OtpService {
         }
 
         // 5. update password
-        var account = accountRespository.findAccountByEmail(request.getEmail())
+        var account = accountRespository.findAccountByEmail(request.getGmail())
                 .orElseThrow(() -> new AppException(ErrorCode.ACCOUNT_NOT_EXITS));
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
@@ -106,7 +106,7 @@ public class OtpService {
         accountRespository.save(account);
 
         otpVerificationRespository.delete(otpData);
-        attempts.remove(request.getEmail());
+        attempts.remove(request.getGmail());
 
     }
 }

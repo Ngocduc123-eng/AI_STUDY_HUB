@@ -11,7 +11,7 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ResetPasswordRequest {
-     String email;
+     String gmail;
      String otp;
      @Size(min = 5 , message = "PASSWORD_INVALIDATION")
      String newPassword;
