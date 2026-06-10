@@ -37,10 +37,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(requestMatcherRegistry ->
                         requestMatcherRegistry
                                 //Cho Phep Su Dung Khong Can Quyen, Ai Cung Co The Truy Cap Duoc
-                                .requestMatchers(PUBLIC_ENDPOINT).permitAll()
+                                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT).permitAll()
                                 //Lay Het Tai Khoan Ra Do Admin Quan Ly - Role: Admin
                                 .requestMatchers(HttpMethod.GET, "/account/**").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.DELETE, "/account/**").hasRole("ADMIN")
+                                .requestMatchers(HttpMethod.POST, "/account/createAccountByAdmin").hasRole("ADMIN")
                                 //(phải login)
                                 .requestMatchers(HttpMethod.POST, MUST_BE_AUTHENTICATE).authenticated()
                                 .anyRequest()

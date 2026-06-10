@@ -120,4 +120,26 @@ public class AccountService {
                .changed(true)
                .build();
     }
+
+    public AccountResponse createAccountByAdmin(AccountCreateRequest request){
+        var account = accountMapper.toAccount(request);
+
+        if(accountRespository.existsAccountsByUserName(request.getUserName())){
+            throw new AppException(ErrorCode.USERNAME_EXITED);
+        }
+
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+        account.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
+
+        HashSet<Role> roles = new HashSet<>();
+        Role managerRole = roleRespository.findById("MANAGER")
+                .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND));
+
+        roles.add(managerRole);
+
+        account.setRoles(roles);
+
+        return accountMapper.toAccountResponse(accountRespository.save(account));
+
+    }
 }

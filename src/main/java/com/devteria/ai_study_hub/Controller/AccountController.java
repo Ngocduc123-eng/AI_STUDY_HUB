@@ -30,6 +30,7 @@ public class AccountController {
     ApiResponse<AccountResponse> createAccount(@RequestBody @Valid AccountCreateRequest request){
         var result = accountService.createAccount(request);
         return ApiResponse.<AccountResponse>builder()
+                .message("Create Successfully!!!")
                 .result(result)
                 .build();
     }
@@ -37,6 +38,7 @@ public class AccountController {
     ApiResponse<AccountResponse> updateProfile(@RequestBody AccountUpdateRequest request, @PathVariable Long id){
         var result = accountService.updateAccount(request, id);
         return ApiResponse.<AccountResponse>builder()
+                .message("Update Successfully!!!")
                 .result(result)
                 .build();
     }
@@ -59,6 +61,15 @@ public class AccountController {
     ApiResponse<ChangePasswordResponse> changePassword(@RequestBody  ChangePasswordRequest request){
         var result = accountService.changePassword(request);
         return ApiResponse.<ChangePasswordResponse>builder()
+                .message("Change Password Successfully!!!")
+                .result(result)
+                .build();
+    }
+    @PostMapping("/createAccountByAdmin")
+    ApiResponse<AccountResponse> createAccountByAdmin(@RequestBody @Valid AccountCreateRequest request){
+        var result = accountService.createAccountByAdmin(request);
+        return ApiResponse.<AccountResponse>builder()
+                .message("Create Successfully!!!")
                 .result(result)
                 .build();
     }
