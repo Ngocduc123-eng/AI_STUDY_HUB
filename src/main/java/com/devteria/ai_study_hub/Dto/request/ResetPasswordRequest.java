@@ -11,10 +11,10 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ResetPasswordRequest {
-     String gmail;
-     String otp;
-     @Size(min = 5 , message = "PASSWORD_INVALIDATION")
-     String newPassword;
-     @Size(min = 5 , message = "PASSWORD_INVALIDATION")
-     String confirmPassword;
+    String gmail;
+    String otp;
+    @Size(min = 5, message = "PASSWORD_INVALIDATION")
+    String newPassword;
+    @Size(min = 5, message = "PASSWORD_INVALIDATION")
+    String confirmPassword;
 }
