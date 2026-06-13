@@ -16,6 +16,8 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,6 +31,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
@@ -39,32 +42,34 @@ public class AccountService {
     AccountMapper accountMapper;
 
     public AccountResponse createAccount(AccountCreateRequest request){
-        if(accountRespository.existsAccountsByUserName(request.getUserName()))
+        try{
+            if(accountRespository.existsAccountsByEmail(request.getEmail()))
+                throw  new AppException((ErrorCode.EMAIL_EXITED));
+
+            Account account = accountMapper.toAccount(request);
+
+            PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+            account.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
+
+            HashSet<Role> roles = new HashSet<>();
+            Role userRole = roleRespository.findById("USER")
+                    .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND));
+
+            roles.add(userRole);
+            account.setRoles(roles);
+
+            account.setCreatedAt(LocalDateTime.now());
+
+            account.setAccountStatus("ACTIVE");
+
+            account = accountRespository.save(account);
+
+            return accountMapper.toAccountResponse(account);
+
+        }catch (DataIntegrityViolationException exception){
+            log.error("Database integrity violation during account creation", exception);
             throw new AppException(ErrorCode.USERNAME_EXITED);
-
-        if(accountRespository.existsAccountsByEmail(request.getEmail()))
-            throw  new AppException((ErrorCode.EMAIL_EXITED));
-
-        Account account = accountMapper.toAccount(request);
-
-        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
-        account.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
-
-        HashSet<Role> roles = new HashSet<>();
-        Role userRole = roleRespository.findById("USER")
-                .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND));
-
-        roles.add(userRole);
-        account.setRoles(roles);
-
-        account.setCreatedAt(LocalDateTime.now());
-        System.out.println("ID" +account.getId());
-
-        account.setAccountStatus("ACTIVE");
-
-
-        return accountMapper.toAccountResponse(accountRespository.save(account));
-
+        }
     }
     public AccountResponse updateAccount(AccountUpdateRequest request , Long id){
         Account account = accountRespository.findById(id)
