@@ -1,6 +1,6 @@
 package com.devteria.ai_study_hub.Configure;
 
-import com.devteria.ai_study_hub.Models.Role;
+
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

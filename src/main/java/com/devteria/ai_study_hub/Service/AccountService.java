@@ -37,8 +37,8 @@ public class AccountService {
 
     public AccountResponse createAccount(AccountCreateRequest request){
         try{
-            if(accountRespository.existsAccountsByEmail(request.getEmail()))
-                throw  new AppException((ErrorCode.EMAIL_EXITED));
+            if(Boolean.TRUE.equals(accountRespository.existsAccountsByEmail(request.getEmail())))
+                throw new AppException((ErrorCode.EMAIL_EXITED));
 
             Account account = accountMapper.toAccount(request);
 

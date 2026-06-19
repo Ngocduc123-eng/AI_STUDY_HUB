@@ -41,7 +41,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AuthenticateService {
-    @Value("${spring.jwt.signerToken}")
+    @Value("${jwt.signerToken}")
     @NonFinal
     protected String SIGNER_TOKEN;
     AccountRespository accountRespository;
@@ -51,7 +51,6 @@ public class AuthenticateService {
     public AuthenticateResponse authenticate (AuthenticateRequest request){
         var account = accountRespository.findAccountByUserName(request.getUserName())
                 .orElseThrow(() -> new AppException(ErrorCode.USERNAME_NOT_EXITED));
-
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
         boolean authenticated = passwordEncoder.matches(request.getPasswordHash(), account.getPasswordHash());

@@ -25,8 +25,6 @@
         properties:
           hibernate:
             dialect: org.hibernate.dialect.SQLServerDialect
-      jwt:
-        signerToken: "llasDxFCbJoRKiy%hr8K0nybrD$t@rYuKR#R^fdYGt4="
 
       mail:
         host: smtp.gmail.com
@@ -37,4 +35,6 @@
           mail.smtp.auth: true
           mail.smtp.starttls.enable: true
 
+    jwt:
+      signerToken: "llasDxFCbJoRKiy%hr8K0nybrD$t@rYuKR#R^fdYGt4="
 
