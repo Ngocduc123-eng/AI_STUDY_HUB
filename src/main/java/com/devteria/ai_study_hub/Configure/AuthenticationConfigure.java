@@ -37,9 +37,6 @@ public class AuthenticationConfigure {
 
                 HashSet<Role> roles = new HashSet<>();
                 Role adminRole = roleRespository.findRoleByRoleId("ADMIN");
-                if(adminRole == null){
-                    throw new AppException(ErrorCode.NOT_FOUND);
-                }
                 roles.add(adminRole);
 
                 PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
@@ -47,7 +44,7 @@ public class AuthenticationConfigure {
 
                 Account account = Account.builder()
                         .userName("Admin")
-                        .passwordHash(passwordEncoder.encode("12345"))
+                        .passwordHash(passwordEncoder.encode("10122004"))
                         .fullName("Tran Ngoc Duc")
                         .dob(LocalDate.of(2004, 12, 10))
                         .gender("MALE")
